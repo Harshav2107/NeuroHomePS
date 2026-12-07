@@ -1,12 +1,15 @@
 import type { AgentRunResult, ApplianceState, DatasetSample, ModelInfo, RuntimeSettings } from '../types';
 
+
 const BASE_KEY = 'neurohome_backend_url';
 
 export function getBackendBaseUrl(): string {
   const saved = localStorage.getItem(BASE_KEY);
-  if (saved) return saved.replace(/\/+$/, '');
-  return '';
+  const envUrl = import.meta.env.VITE_API_BASE_URL;
+
+  return (saved || envUrl || '').trim().replace(/\/+$/, '');
 }
+
 
 export function setBackendBaseUrl(url: string): void {
   if (!url.trim()) {
