@@ -197,17 +197,44 @@ def get_dataset_summary() -> Dict[str, Any]:
 @router.post("/dataset/scan")
 def scan_dataset_endpoint(req: ScanRequest) -> Dict[str, Any]:
     try:
+        cache_file = DATABASE_DIR / "dataset_samples_cache.json"
+        if cache_file.exists():
+            cache_file.unlink(missing_ok=True)
         return generate_dataset_report(dataset_root=req.dataset_root, verify_all_files=req.verify_all_files)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+_SAMPLES_CACHE: Dict[str, Dict[str, List[Dict[str, Any]]]] = {}
+
+
 @router.get("/dataset/samples")
-def list_dataset_samples(appliance: Optional[str] = None, limit_per_appliance: int = 16) -> Dict[str, Any]:
+def list_dataset_samples(appliance: Optional[str] = None, limit_per_appliance: int = 16, refresh: bool = False) -> Dict[str, Any]:
     """Return valid dataset .mat sample file paths with verified target command info for offline replay."""
     from backend.dataset.mat_loader import load_eeg_file
 
     settings = load_settings()
+    cache_key = f"{settings.dataset_root}::{limit_per_appliance}"
+    cache_file = DATABASE_DIR / "dataset_samples_cache.json"
+
+    if not refresh and cache_key in _SAMPLES_CACHE:
+        cached = _SAMPLES_CACHE[cache_key]
+        if appliance:
+            return {"samples": {appliance: cached.get(appliance, [])}}
+        return {"samples": cached}
+
+    if not refresh and cache_file.exists():
+        try:
+            disk_data = json.loads(cache_file.read_text(encoding="utf-8"))
+            if disk_data.get("cache_key") == cache_key and isinstance(disk_data.get("samples"), dict):
+                _SAMPLES_CACHE[cache_key] = disk_data["samples"]
+                cached = _SAMPLES_CACHE[cache_key]
+                if appliance:
+                    return {"samples": {appliance: cached.get(appliance, [])}}
+                return {"samples": cached}
+        except Exception:
+            pass
+
     scan = scan_dataset(settings.dataset_root)
     samples: Dict[str, List[Dict[str, Any]]] = {}
 
@@ -247,6 +274,13 @@ def list_dataset_samples(appliance: Optional[str] = None, limit_per_appliance: i
 
         combined = (real_samples + other_samples)[:limit_per_appliance]
         samples[app] = combined
+
+    if not appliance:
+        _SAMPLES_CACHE[cache_key] = samples
+        try:
+            cache_file.write_text(json.dumps({"cache_key": cache_key, "samples": samples}), encoding="utf-8")
+        except Exception:
+            pass
     return {"samples": samples}
 
 

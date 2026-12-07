@@ -1,8 +1,12 @@
 @echo off
 setlocal enabledelayedexpansion
+cd /d "%~dp0"
+set "PYTHONPATH=%~dp0"
+
 echo ============================================
 echo   NeuroHome Backend Launcher (FastAPI)
 echo ============================================
+echo Project Root: %CD%
 
 where python >nul 2>&1
 if errorlevel 1 (
@@ -11,7 +15,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-python -c "import fastapi, uvicorn, scipy, sklearn, pandas, h5py, numpy" >nul 2>&1
+python -c "import fastapi, uvicorn, scipy, sklearn, pandas, h5py, numpy"
 if errorlevel 1 (
     echo [ERROR] Missing required Python packages. Install with:
     echo   pip install -r backend\requirements.txt
@@ -26,5 +30,10 @@ if not errorlevel 1 (
     exit /b 1
 )
 
-echo Starting NeuroHome Backend at http://localhost:8000 (Docs: http://localhost:8000/docs)
-python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+echo Starting NeuroHome Backend at http://127.0.0.1:8000 (Docs: http://127.0.0.1:8000/docs)
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+if errorlevel 1 (
+    echo.
+    echo [ERROR] Backend server stopped with an error.
+    pause
+)

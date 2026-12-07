@@ -35,14 +35,16 @@ export const ModelsPage: React.FC<Props> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="card">
-        <div className="card-title">
-          <BrainCircuit size={18} color="#38bdf8" />
-          Deep Learning EEG Models & Training
+      <div className="glass-card">
+        <div className="section-header" style={{ marginBottom: 14 }}>
+          <h2 className="card-title">
+            <BrainCircuit size={18} color="var(--accent-primary)" />
+            Deep Learning EEG Models &amp; Training
+          </h2>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-end' }}>
           <div style={{ minWidth: 200 }}>
-            <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>Appliance Dataset</label>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 5 }}>Appliance Dataset</label>
             <select className="select-field" value={selectedAppliance} onChange={(e) => onSelectAppliance(e.target.value)}>
               {Object.entries(APPLIANCE_META).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -52,7 +54,7 @@ export const ModelsPage: React.FC<Props> = ({
             </select>
           </div>
           <div style={{ width: 110 }}>
-            <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>Epochs</label>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 5 }}>Epochs</label>
             <input
               type="number"
               className="input-field"
@@ -73,20 +75,20 @@ export const ModelsPage: React.FC<Props> = ({
             onClick={() => onTrain({ appliance: selectedAppliance, epochs, debugMode })}
           >
             <Play size={15} />
-            Train All 5 Models ({APPLIANCE_META[selectedAppliance].displayName})
+            Train All 5 Models ({APPLIANCE_META[selectedAppliance]?.displayName ?? selectedAppliance})
           </button>
         </div>
 
         {runtime && (
-          <div style={{ marginTop: 12, fontSize: 12, color: '#94a3b8' }}>
-            Runtime Engine: <strong style={{ color: '#38bdf8' }}>{String(runtime.runtime_engine)}</strong>
+          <div style={{ marginTop: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
+            Runtime Engine: <strong style={{ color: 'var(--accent-primary)' }}>{String(runtime.runtime_engine)}</strong>
             {runtime.torch_error ? ` — Note: ${String(runtime.torch_error)}` : ''}
           </div>
         )}
 
         {trainingProgress && (
           <div style={{ marginTop: 14 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#cbd5e1', marginBottom: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-primary)', marginBottom: 6 }}>
               <span>{trainingProgress.message}</span>
               <span>{Math.round(trainingProgress.progress * 100)}%</span>
             </div>
@@ -105,9 +107,10 @@ export const ModelsPage: React.FC<Props> = ({
           return (
             <div
               key={m.model_name}
-              className="card"
+              className="glass-card"
               style={{
-                borderColor: isActive ? '#38bdf8' : 'rgba(59,130,246,0.18)',
+                borderColor: isActive ? 'rgba(56, 189, 248, 0.7)' : undefined,
+                boxShadow: isActive ? '0 12px 32px rgba(56, 189, 248, 0.18), var(--highlight-inset)' : undefined,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 10,
@@ -119,18 +122,18 @@ export const ModelsPage: React.FC<Props> = ({
                   {st?.trained ? 'Trained' : 'Not Trained'}
                 </span>
               </div>
-              <div style={{ fontSize: 12, color: '#38bdf8' }}>{m.architecture}</div>
-              <div style={{ fontSize: 13, color: '#94a3b8', lineHeight: 1.45 }}>{m.description}</div>
+              <div style={{ fontSize: 12, color: 'var(--accent-primary)', fontWeight: 600 }}>{m.architecture}</div>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.45 }}>{m.description}</div>
 
               {st?.metrics ? (
-                <div style={{ background: '#0b1222', borderRadius: 10, padding: 10, fontSize: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                <div className="subpanel" style={{ padding: 10, fontSize: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                   <div>Cmd Acc: <strong>{st.metrics.command_accuracy !== null ? `${(st.metrics.command_accuracy * 100).toFixed(1)}%` : 'N/A'}</strong></div>
                   <div>Cmd F1: <strong>{st.metrics.command_f1 !== null ? `${(st.metrics.command_f1 * 100).toFixed(1)}%` : 'N/A'}</strong></div>
                   <div>Epoch Acc: <strong>{st.metrics.epoch_accuracy !== null ? `${(st.metrics.epoch_accuracy * 100).toFixed(1)}%` : 'N/A'}</strong></div>
                   <div>Train Time: <strong>{st.metrics.training_time_sec ?? 'N/A'}s</strong></div>
                 </div>
               ) : (
-                <div style={{ fontSize: 12, color: '#64748b' }}>Metrics: Not available yet</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Metrics: Not available yet</div>
               )}
 
               <div style={{ display: 'flex', gap: 8, marginTop: 'auto', paddingTop: 6 }}>
@@ -158,8 +161,10 @@ export const ModelsPage: React.FC<Props> = ({
       </div>
 
       {/* Model Comparison Table */}
-      <div className="card">
-        <div className="card-title">Model Comparison ({APPLIANCE_META[selectedAppliance].displayName})</div>
+      <div className="glass-card">
+        <div className="section-header" style={{ marginBottom: 10 }}>
+          <h2 className="card-title">Model Comparison ({APPLIANCE_META[selectedAppliance]?.displayName ?? selectedAppliance})</h2>
+        </div>
         <div style={{ overflowX: 'auto' }}>
           <table className="data-table">
             <thead>
@@ -197,33 +202,33 @@ export const ModelsPage: React.FC<Props> = ({
       </div>
 
       {/* Dataset Summary */}
-      <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <div className="card-title" style={{ margin: 0 }}>
-            <Database size={18} color="#38bdf8" />
+      <div className="glass-card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 10 }}>
+          <h2 className="card-title" style={{ margin: 0 }}>
+            <Database size={18} color="var(--accent-primary)" />
             Dataset Inspection Summary
-          </div>
+          </h2>
           <button type="button" className="btn btn-secondary" onClick={onScanDataset} disabled={scanningDataset}>
             <RefreshCw size={15} />
             {scanningDataset ? 'Scanning...' : 'Full Dataset Scan'}
           </button>
         </div>
         {datasetSummary ? (
-          <div style={{ fontSize: 13, color: '#cbd5e1', lineHeight: 1.7 }}>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
             <div>
-              Total Participants: <strong>{String(datasetSummary.total_participants)}</strong> | Appliance Experiments:{' '}
-              <strong>{String(datasetSummary.num_appliance_experiments)}</strong> | Total Files:{' '}
-              <strong>{String(datasetSummary.total_files)}</strong> | Valid EEG Files:{' '}
-              <strong>{String(datasetSummary.valid_eeg_files)}</strong> | Errors/Unsupported:{' '}
-              <strong>{String(Number(datasetSummary.error_files_count ?? 0) + Number(datasetSummary.unsupported_files_count ?? 0))}</strong>
+              Total Participants: <strong style={{ color: 'var(--text-primary)' }}>{String(datasetSummary.total_participants)}</strong> | Appliance Experiments:{' '}
+              <strong style={{ color: 'var(--text-primary)' }}>{String(datasetSummary.num_appliance_experiments)}</strong> | Total Files:{' '}
+              <strong style={{ color: 'var(--text-primary)' }}>{String(datasetSummary.total_files)}</strong> | Valid EEG Files:{' '}
+              <strong style={{ color: 'var(--text-primary)' }}>{String(datasetSummary.valid_eeg_files)}</strong> | Errors/Unsupported:{' '}
+              <strong style={{ color: 'var(--text-primary)' }}>{String(Number(datasetSummary.error_files_count ?? 0) + Number(datasetSummary.unsupported_files_count ?? 0))}</strong>
             </div>
             <div>
-              Sampling Rate: <strong>{String(datasetSummary.sampling_frequency_hz)} Hz</strong> (Downsampled:{' '}
-              <strong>{String(datasetSummary.downsampled_frequency_hz)} Hz</strong>) | Root: <code>{String(datasetSummary.dataset_root)}</code>
+              Sampling Rate: <strong style={{ color: 'var(--text-primary)' }}>{String(datasetSummary.sampling_frequency_hz)} Hz</strong> (Downsampled:{' '}
+              <strong style={{ color: 'var(--text-primary)' }}>{String(datasetSummary.downsampled_frequency_hz)} Hz</strong>) | Root: <code>{String(datasetSummary.dataset_root)}</code>
             </div>
           </div>
         ) : (
-          <div style={{ color: '#94a3b8', fontSize: 13 }}>Not available</div>
+          <div style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Not available</div>
         )}
       </div>
     </div>

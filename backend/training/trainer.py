@@ -54,11 +54,13 @@ def _train_pytorch(
     y_va = torch.tensor(prep.y_val, dtype=torch.long, device=device)
 
     best_val_loss = float("inf")
+    best_val_bacc = -1.0
     best_val_acc = 0.0
     best_state = {k: v.cpu().clone() for k, v in net.state_dict().items()}
     history = []
     no_improve = 0
-    patience = 3
+    patience = 6
+    min_stop_epoch = min(epochs, 8)
 
     n = X_tr.shape[0]
     for ep in range(1, epochs + 1):
@@ -81,10 +83,18 @@ def _train_pytorch(
         scheduler.step()
         net.eval()
         with torch.no_grad():
-            va_logits = net(X_va)
+            va_chunks = [net(X_va[i:i + 1024]) for i in range(0, len(X_va), 1024)]
+            va_logits = torch.cat(va_chunks, dim=0)
             va_loss = float(criterion(va_logits, y_va).item())
-            va_acc = float((va_logits.argmax(dim=1) == y_va).float().mean().item())
-        if va_loss < best_val_loss - 1e-4:
+            va_preds = va_logits.argmax(dim=1)
+            va_acc = float((va_preds == y_va).float().mean().item())
+            pos_mask = y_va == 1
+            neg_mask = y_va == 0
+            tpr = float((va_preds[pos_mask] == 1).float().mean().item()) if torch.any(pos_mask) else va_acc
+            tnr = float((va_preds[neg_mask] == 0).float().mean().item()) if torch.any(neg_mask) else va_acc
+            va_bacc = 0.5 * (tpr + tnr)
+        if (va_bacc > best_val_bacc + 1e-4) or (abs(va_bacc - best_val_bacc) <= 1e-4 and va_loss < best_val_loss - 1e-4):
+            best_val_bacc = va_bacc
             best_val_loss = va_loss
             best_val_acc = va_acc
             best_state = {k: v.cpu().clone() for k, v in net.state_dict().items()}
@@ -97,11 +107,12 @@ def _train_pytorch(
             "train_loss": round(ep_loss / max(1, batches), 4),
             "val_loss": round(va_loss, 4),
             "val_acc": round(va_acc, 4),
+            "val_bacc": round(va_bacc, 4),
         }
         history.append(row)
         if progress_cb:
             progress_cb(ep / max(1, epochs), row)
-        if no_improve >= patience and ep >= 5:
+        if no_improve >= patience and ep >= min_stop_epoch:
             break
 
     net.load_state_dict({k: v.to(device) for k, v in best_state.items()})
@@ -153,6 +164,8 @@ def train_and_evaluate_model(
     if debug_mode:
         epochs = min(epochs, 6)
 
+    eff_batch_size = min(batch_size, 128) if prep.X_train.shape[0] < 12000 else min(batch_size, 256)
+
     rt_status = get_runtime_status()
     t0 = time.perf_counter()
 
@@ -161,7 +174,7 @@ def train_and_evaluate_model(
             model_name=model_name,
             prep=prep,
             epochs=epochs,
-            batch_size=batch_size,
+            batch_size=eff_batch_size,
             lr=learning_rate,
             seed=seed,
             progress_cb=(lambda p, row: progress_cb(0.35 + 0.55 * p, f"{model_name} epoch {row['epoch']}/{epochs}")) if progress_cb else None,

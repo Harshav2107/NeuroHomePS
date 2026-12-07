@@ -100,7 +100,7 @@ def test_05_training_experiments_and_inference():
         assert inf["predicted_stimulus"] in tuple(range(1, APPLIANCE_METADATA[app_name]["num_stimuli"] + 1))
         assert 0.0 <= inf["confidence"] <= 1.0
         assert 1 <= inf["trials_used"] <= inf["max_trials_available"]
-        assert inf["runtime_engine"] == "pytorch_cpu"
+        assert inf["runtime_engine"] in ("pytorch_cpu", "pytorch_cuda", "numpy_fallback")
 
 
 def test_06_confidence_gating_and_safety_cannot_be_bypassed():

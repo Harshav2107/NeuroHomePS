@@ -1,23 +1,58 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Activity, Brain, Home, Info, Layers, Settings } from 'lucide-react';
+import { Home, Info, Layers, LayoutGrid, Moon, Settings, Sun, Wifi, WifiOff } from 'lucide-react';
 import { AboutPage } from './pages/AboutPage';
 import { HomePage } from './pages/HomePage';
 import { ModelsPage } from './pages/ModelsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { WelcomePage } from './pages/WelcomePage';
 import { api } from './services/api';
 import type { AgentRunResult, ApplianceState, DatasetSample, ModelInfo, RuntimeSettings } from './types';
 
 type Page = 'home' | 'models' | 'about' | 'settings';
+type Theme = 'dark' | 'light';
+
+const PAGE_HEADERS: Record<Page, { title: string; subtitle: string }> = {
+  home: {
+    title: 'Choose Smart Home Appliance',
+    subtitle: 'Select an appliance to control using your EEG signals.',
+  },
+  models: {
+    title: 'EEG Models & Training',
+    subtitle: 'Inspect architectures, train deep learning decoders, and compare performance.',
+  },
+  about: {
+    title: 'About NeuroHome',
+    subtitle: 'Agentic, risk-aware EEG smart home control with dynamic stopping & safety gating.',
+  },
+  settings: {
+    title: 'System Settings',
+    subtitle: 'Configure confidence thresholds, dynamic stopping trials, risk policies, and backend.',
+  },
+};
 
 export function App() {
+  const [showWelcome, setShowWelcome] = useState(true);
   const [page, setPage] = useState<Page>('home');
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem('neurohome_theme');
+    return saved === 'light' ? 'light' : 'dark';
+  });
+
   const [backendConnected, setBackendConnected] = useState(false);
   const [runtime, setRuntime] = useState<Record<string, unknown> | null>(null);
-  const [selectedAppliance, setSelectedAppliance] = useState('Doorlock');
+  const [selectedAppliance, setSelectedAppliance] = useState('AirConditioner');
   const [selectedModel, setSelectedModel] = useState('eegnet');
 
   const [appliances, setAppliances] = useState<ApplianceState[]>([]);
-  const [samples, setSamples] = useState<Record<string, DatasetSample[]>>({});
+  const [samples, setSamples] = useState<Record<string, DatasetSample[]>>(() => {
+    try {
+      const cached = localStorage.getItem('neurohome_cached_samples');
+      return cached ? (JSON.parse(cached) as Record<string, DatasetSample[]>) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [loadingSamples, setLoadingSamples] = useState(false);
   const [models, setModels] = useState<ModelInfo[]>([]);
   const [datasetSummary, setDatasetSummary] = useState<Record<string, unknown> | null>(null);
   const [experiments, setExperiments] = useState<Record<string, unknown>[]>([]);
@@ -33,27 +68,46 @@ export function App() {
   const [runningExperiment, setRunningExperiment] = useState(false);
   const [experimentMessage, setExperimentMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('neurohome_theme', theme);
+  }, [theme]);
+
   const loadAll = useCallback(async () => {
     try {
       const h = await api.health();
       setBackendConnected(h.status === 'ok');
       setRuntime(h.runtime);
 
-      const [appRes, modRes, sampRes, setRes, dsRes, expRes] = await Promise.all([
+      const [appRes, modRes, setRes, dsRes, expRes] = await Promise.all([
         api.appliances(),
         api.models(),
-        api.datasetSamples(),
         api.getSettings(),
         api.datasetSummary(),
         api.experiments(),
       ]);
       setAppliances(appRes.appliances);
       setModels(modRes.models);
-      setSamples(sampRes.samples);
       setSettings(setRes);
       setSelectedModel(setRes.selected_model || 'eegnet');
       setDatasetSummary(dsRes);
       setExperiments(expRes.experiments);
+
+      setLoadingSamples(true);
+      api
+        .datasetSamples()
+        .then((sampRes) => {
+          setSamples(sampRes.samples);
+          try {
+            localStorage.setItem('neurohome_cached_samples', JSON.stringify(sampRes.samples));
+          } catch {
+            // ignore storage quota errors
+          }
+        })
+        .catch(() => {
+          // keep cached samples if refresh fails
+        })
+        .finally(() => setLoadingSamples(false));
     } catch {
       setBackendConnected(false);
     }
@@ -183,44 +237,134 @@ export function App() {
     setSelectedModel(updated.selected_model);
   };
 
+  const handleResetAppliances = async () => {
+    const resetCmds: Record<string, string> = {
+      AirConditioner: 'AC_OFF',
+      BluetoothSpeaker: 'SPEAKER_OFF',
+      Doorlock: 'LOCK',
+      ElectricLight: 'LIGHT_OFF',
+      TV: 'TV_OFF',
+    };
+    await Promise.all(
+      Object.entries(resetCmds).map(([appliance, command_code]) =>
+        api.manualCommand({
+          appliance,
+          command_code,
+          confidence: 0.99,
+          stability_score: 1.0,
+          user_confirmed: true,
+        }),
+      ),
+    );
+    const appRes = await api.appliances();
+    setAppliances(appRes.appliances);
+    setAgentResult(null);
+    setProgressPct(0);
+    setErrorMsg(null);
+  };
+
+  const navItems: Array<{ id: Page; label: string; icon: React.ReactNode }> = [
+    { id: 'home', label: 'Home', icon: <Home size={18} /> },
+    { id: 'models', label: 'Models', icon: <Layers size={18} /> },
+    { id: 'about', label: 'About', icon: <Info size={18} /> },
+    { id: 'settings', label: 'Settings', icon: <Settings size={18} /> },
+  ];
+
+  const headerCopy = PAGE_HEADERS[page];
+
+  if (showWelcome) {
+    return (
+      <WelcomePage
+        onEnterDashboard={() => setShowWelcome(false)}
+        backendConnected={backendConnected}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <button type="button" className={`nav-btn ${page === 'home' ? 'active' : ''}`} onClick={() => setPage('home')}>
-          <Home size={18} />
-          Home
-        </button>
-        <button type="button" className={`nav-btn ${page === 'models' ? 'active' : ''}`} onClick={() => setPage('models')}>
-          <Layers size={18} />
-          Models
-        </button>
-        <button type="button" className={`nav-btn ${page === 'about' ? 'active' : ''}`} onClick={() => setPage('about')}>
-          <Info size={18} />
-          About
-        </button>
-        <button type="button" className={`nav-btn ${page === 'settings' ? 'active' : ''}`} onClick={() => setPage('settings')}>
-          <Settings size={18} />
-          Settings
-        </button>
+        <div
+          className="sidebar-brand"
+          role="button"
+          tabIndex={0}
+          title="Return to Welcome Screen"
+          style={{ cursor: 'pointer' }}
+          onClick={() => setShowWelcome(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') setShowWelcome(true);
+          }}
+        >
+          <div className="brand-icon" aria-hidden="true">
+            <Home size={20} color="#ffffff" strokeWidth={2.2} />
+          </div>
+          <div>
+            <div className="brand-title">NeuroHome</div>
+            <div className="brand-subtitle">EEG-Based Smart Home Control</div>
+          </div>
+        </div>
+
+        <nav className="sidebar-nav" aria-label="Primary Navigation">
+          {navItems.map((item) => {
+            const active = page === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`nav-btn ${active ? 'active' : ''}`}
+                onClick={() => setPage(item.id)}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-footer">
+          <img
+            src="/sidebar-brain.png"
+            alt="NeuroHome Neural Brain Graphic"
+            style={{
+              width: 138,
+              height: 'auto',
+              display: 'block',
+              filter: 'drop-shadow(0 0 18px rgba(99, 102, 241, 0.45))',
+              pointerEvents: 'none',
+            }}
+          />
+          <div className="sidebar-tagline">Think &bull; Control &bull; Live Smart</div>
+        </div>
       </aside>
 
       <div className="main-area">
         <header className="topbar">
-          <div className="brand-row">
-            <div className="brand-icon">
-              <Brain size={24} color="#ffffff" />
+          <div className="topbar-title-group">
+            <div className="topbar-icon-badge" aria-hidden="true">
+              <LayoutGrid size={19} />
             </div>
             <div>
-              <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: -0.3 }}>NeuroHome</div>
-              <div style={{ fontSize: 12, color: '#94a3b8' }}>EEG Based Smart Home Control</div>
+              <h1 className="topbar-heading">{headerCopy.title}</h1>
+              <p className="topbar-subtitle">{headerCopy.subtitle}</p>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span className={`pill ${backendConnected ? 'pill-green' : 'pill-red'}`}>
-              <Activity size={14} />
+          <div className="topbar-actions">
+            <span className={`pill ${backendConnected ? 'pill-green' : 'pill-red'}`} style={{ padding: '6px 13px', fontSize: 12 }}>
+              {backendConnected ? <Wifi size={14} /> : <WifiOff size={14} />}
               {backendConnected ? 'Backend Connected' : 'Backend Disconnected'}
             </span>
+            <button
+              type="button"
+              className="theme-toggle-btn"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
           </div>
         </header>
 
@@ -237,6 +381,7 @@ export function App() {
               selectedModel={selectedModel}
               appliances={appliances}
               samples={samples}
+              loadingSamples={loadingSamples}
               models={models}
               datasetSummary={datasetSummary}
               experiments={experiments}
@@ -245,6 +390,7 @@ export function App() {
               progressPct={progressPct}
               errorMsg={errorMsg}
               onRunPrediction={handleRunPrediction}
+              onResetAppliances={handleResetAppliances}
               onScanDataset={handleScanDataset}
               onRunExperiments={handleRunExperiments}
               scanningDataset={scanningDataset}

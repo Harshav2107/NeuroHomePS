@@ -47,8 +47,14 @@ def run_agent_orchestrator(
 
     # 1. OBSERVE & UNDERSTAND (EEG Perception)
     pred_summary = registry.call("get_eeg_prediction", max_trials=max_trials)
+    if "error" in pred_summary:
+        raise RuntimeError(pred_summary["error"])
     conf_info = registry.call("get_prediction_confidence")
+    if "error" in conf_info:
+        raise RuntimeError(conf_info["error"])
     stab_info = registry.call("get_prediction_stability")
+    if "error" in stab_info:
+        raise RuntimeError(stab_info["error"])
     perception = perceive_eeg_signal(ctx.latest_prediction, conf_info, stab_info)
 
     # 2. RETRIEVE MEMORY & CONTEXT

@@ -3,13 +3,15 @@ import { BookOpen } from 'lucide-react';
 
 export const AboutPage: React.FC = () => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-    <div className="card">
-      <div className="card-title">
-        <BookOpen size={18} color="#38bdf8" />
-        About NeuroHome
+    <div className="glass-card">
+      <div className="section-header" style={{ marginBottom: 10 }}>
+        <h2 className="card-title">
+          <BookOpen size={18} color="var(--accent-primary)" />
+          About NeuroHome
+        </h2>
       </div>
-      <p style={{ color: '#cbd5e1', lineHeight: 1.6, marginTop: 0 }}>
-        <strong>NeuroHome</strong> is a BTech research prototype demonstrating an{' '}
+      <p style={{ color: 'var(--text-secondary)', lineHeight: 1.65, margin: 0 }}>
+        <strong style={{ color: 'var(--text-primary)' }}>NeuroHome</strong> is a BTech research prototype demonstrating an{' '}
         <em>Agentic, Risk-Aware EEG-Based Smart Home Appliance Control System Using Confidence Gating and Dynamic Stopping</em>.
         Instead of directly triggering smart-home actions from noisy raw brain signals, NeuroHome combines calibrated deep learning
         ERP decoding with sequential evidence accumulation, appliance-level risk assessment, and a deterministic safety validator.
@@ -46,8 +48,8 @@ export const AboutPage: React.FC = () => (
 );
 
 const SectionCard: React.FC<{ title: string; text: string }> = ({ title, text }) => (
-  <div className="card">
-    <h3 style={{ margin: '0 0 8px', fontSize: 15, color: '#38bdf8' }}>{title}</h3>
-    <p style={{ margin: 0, fontSize: 13, color: '#cbd5e1', lineHeight: 1.55 }}>{text}</p>
+  <div className="glass-card">
+    <h3 style={{ margin: '0 0 8px', fontSize: 15, color: 'var(--accent-primary)' }}>{title}</h3>
+    <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{text}</p>
   </div>
 );

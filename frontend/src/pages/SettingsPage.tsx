@@ -40,15 +40,17 @@ export const SettingsPage: React.FC<Props> = ({ settings, models, onSaveSettings
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div className="card">
-        <div className="card-title">
-          <SettingsIcon size={18} color="#38bdf8" />
-          NeuroHome Configuration
+      <div className="glass-card">
+        <div className="section-header" style={{ marginBottom: 16 }}>
+          <h2 className="card-title">
+            <SettingsIcon size={18} color="var(--accent-primary)" />
+            NeuroHome Configuration
+          </h2>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
           <div>
-            <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 5 }}>
               High Confidence Threshold
             </label>
             <input
@@ -63,7 +65,7 @@ export const SettingsPage: React.FC<Props> = ({ settings, models, onSaveSettings
           </div>
 
           <div>
-            <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 5 }}>
               Medium Confidence Threshold
             </label>
             <input
@@ -78,7 +80,7 @@ export const SettingsPage: React.FC<Props> = ({ settings, models, onSaveSettings
           </div>
 
           <div>
-            <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>Min Trials (Dynamic Stopping)</label>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 5 }}>Min Trials (Dynamic Stopping)</label>
             <input
               type="number"
               min="1"
@@ -90,7 +92,7 @@ export const SettingsPage: React.FC<Props> = ({ settings, models, onSaveSettings
           </div>
 
           <div>
-            <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>Max Trials (Dynamic Stopping)</label>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 5 }}>Max Trials (Dynamic Stopping)</label>
             <input
               type="number"
               min="1"
@@ -102,7 +104,7 @@ export const SettingsPage: React.FC<Props> = ({ settings, models, onSaveSettings
           </div>
 
           <div>
-            <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>High Risk Min Confidence (Door Lock)</label>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 5 }}>High Risk Min Confidence (Door Lock)</label>
             <input
               type="number"
               step="0.01"
@@ -115,7 +117,7 @@ export const SettingsPage: React.FC<Props> = ({ settings, models, onSaveSettings
           </div>
 
           <div>
-            <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>Default EEG Model</label>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 5 }}>Default EEG Model</label>
             <select
               className="select-field"
               value={draft.selected_model ?? 'eegnet'}
@@ -130,7 +132,7 @@ export const SettingsPage: React.FC<Props> = ({ settings, models, onSaveSettings
           </div>
 
           <div>
-            <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 5 }}>
               Backend Connection ({backendConnected ? 'Connected' : 'Disconnected'})
             </label>
             <input
@@ -142,7 +144,7 @@ export const SettingsPage: React.FC<Props> = ({ settings, models, onSaveSettings
           </div>
 
           <div>
-            <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 5 }}>
               Optional Local LLM Provider (no keys in frontend)
             </label>
             <select
@@ -157,7 +159,7 @@ export const SettingsPage: React.FC<Props> = ({ settings, models, onSaveSettings
           </div>
         </div>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 16, fontSize: 13 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 16, fontSize: 13, cursor: 'pointer' }}>
           <input
             type="checkbox"
             checked={Boolean(draft.require_confirmation_for_high_risk ?? true)}

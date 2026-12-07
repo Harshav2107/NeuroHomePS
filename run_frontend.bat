@@ -1,5 +1,7 @@
 @echo off
 setlocal enabledelayedexpansion
+cd /d "%~dp0"
+
 echo ============================================
 echo   NeuroHome Frontend Launcher (Vite React)
 echo ============================================
@@ -31,7 +33,7 @@ if not errorlevel 1 (
     exit /b 1
 )
 
-echo Starting NeuroHome Frontend at http://localhost:5173
+echo Starting NeuroHome Frontend at http://127.0.0.1:5173
 pushd frontend
 call npm run dev
 popd

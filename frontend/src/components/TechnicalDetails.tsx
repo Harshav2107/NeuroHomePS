@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, Database, FlaskConical, Play, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, Database, Play, RefreshCw, Settings2 } from 'lucide-react';
 import type { AgentRunResult, ModelInfo } from '../types';
 
 interface Props {
@@ -44,7 +44,7 @@ export const TechnicalDetails: React.FC<Props> = ({
   const dsApp = (datasetSummary?.appliances as Record<string, Record<string, unknown>> | undefined)?.[selectedAppliance];
 
   return (
-    <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+    <div className="glass-card" style={{ padding: 0, overflow: 'hidden' }}>
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
@@ -52,35 +52,39 @@ export const TechnicalDetails: React.FC<Props> = ({
           width: '100%',
           background: 'transparent',
           border: 'none',
-          color: '#f8fafc',
-          padding: '18px 22px',
+          color: 'var(--text-primary)',
+          padding: '14px 20px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: 12,
           cursor: 'pointer',
-          fontSize: 16,
+          fontSize: 14.5,
           fontWeight: 600,
+          fontFamily: 'inherit',
+          textAlign: 'left',
         }}
       >
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {expanded ? <ChevronDown size={18} color="#38bdf8" /> : <ChevronRight size={18} color="#38bdf8" />}
-          Technical Details
-          <span style={{ fontSize: 12, color: '#94a3b8', fontWeight: 400 }}>
-            (EEG Processing, Models, Dynamic Stopping, Agent Trace, Dataset & Experiments)
+        <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          {expanded ? <ChevronUp size={16} color="var(--text-secondary)" /> : <ChevronRight size={16} color="var(--text-secondary)" />}
+          <Settings2 size={16} color="var(--accent-primary)" />
+          <span>Technical Details</span>
+          <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 400 }}>
+            (EEG Processing, ML Models, Dynamic Stopping, Agent Trace, Dataset &amp; Experiments)
           </span>
         </span>
-        <span className="pill pill-blue">{expanded ? 'Collapse' : 'Expand'}</span>
+        {expanded ? <ChevronUp size={16} color="var(--text-secondary)" /> : <ChevronDown size={16} color="var(--text-secondary)" />}
       </button>
 
       {expanded && (
-        <div style={{ borderTop: '1px solid rgba(59,130,246,0.18)', padding: '18px 22px 24px' }}>
+        <div style={{ borderTop: '1px solid var(--border-glass)', padding: '18px 22px 24px' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
             {[
               { id: 'processing', label: 'EEG Processing' },
-              { id: 'model', label: 'Model Information' },
-              { id: 'prediction', label: 'Prediction Analysis' },
-              { id: 'agent', label: 'Agentic AI Information' },
-              { id: 'experiments', label: 'Experimental Results' },
+              { id: 'model', label: 'ML Models' },
+              { id: 'prediction', label: 'Dynamic Stopping' },
+              { id: 'agent', label: 'Agent Trace' },
+              { id: 'experiments', label: 'Experiments' },
               { id: 'dataset', label: 'Dataset Report' },
             ].map((t) => (
               <button
@@ -118,8 +122,8 @@ export const TechnicalDetails: React.FC<Props> = ({
               </div>
               {appModelStatus?.metrics?.confusion_matrix && (
                 <div>
-                  <div style={{ fontSize: 13, color: '#94a3b8', marginBottom: 8 }}>Confusion Matrix (Held-out Test Blocks)</div>
-                  <div style={{ display: 'inline-block', background: '#0b1222', padding: 12, borderRadius: 10, border: '1px solid rgba(148,163,184,0.2)' }}>
+                  <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 8 }}>Confusion Matrix (Held-out Test Blocks)</div>
+                  <div className="subpanel" style={{ display: 'inline-block', padding: 12 }}>
                     {appModelStatus.metrics.confusion_matrix.map((row, ri) => (
                       <div key={ri} style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
                         {row.map((cell, ci) => (
@@ -129,9 +133,11 @@ export const TechnicalDetails: React.FC<Props> = ({
                               minWidth: 38,
                               padding: '4px 6px',
                               textAlign: 'center',
-                              borderRadius: 6,
-                              background: ri === ci ? 'rgba(34,197,94,0.22)' : 'rgba(148,163,184,0.1)',
+                              borderRadius: 8,
+                              background: ri === ci ? 'var(--green-soft)' : 'rgba(148,163,184,0.1)',
+                              color: ri === ci ? 'var(--green-text)' : 'var(--text-primary)',
                               fontSize: 12,
+                              fontWeight: 600,
                             }}
                           >
                             {cell}
@@ -160,7 +166,7 @@ export const TechnicalDetails: React.FC<Props> = ({
 
               {pred?.trial_progression && pred.trial_progression.length > 0 && (
                 <div style={{ overflowX: 'auto' }}>
-                  <div style={{ fontSize: 13, color: '#94a3b8', marginBottom: 6 }}>Dynamic Stopping Trial Progression</div>
+                  <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>Dynamic Stopping Trial Progression</div>
                   <table className="data-table">
                     <thead>
                       <tr>
@@ -201,7 +207,7 @@ export const TechnicalDetails: React.FC<Props> = ({
 
               {agentResult?.tools_called && agentResult.tools_called.length > 0 && (
                 <div style={{ overflowX: 'auto' }}>
-                  <div style={{ fontSize: 13, color: '#94a3b8', marginBottom: 6 }}>Agent Tool Call Trace ({agentResult.tools_called.length} tools invoked)</div>
+                  <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>Agent Tool Call Trace ({agentResult.tools_called.length} tools invoked)</div>
                   <table className="data-table">
                     <thead>
                       <tr>
@@ -215,9 +221,9 @@ export const TechnicalDetails: React.FC<Props> = ({
                       {agentResult.tools_called.map((tc) => (
                         <tr key={tc.step_index}>
                           <td>{tc.step_index}</td>
-                          <td style={{ fontFamily: 'monospace', color: '#38bdf8' }}>{tc.tool_name}</td>
+                          <td style={{ fontFamily: 'monospace', color: 'var(--accent-primary)' }}>{tc.tool_name}</td>
                           <td>{tc.status}</td>
-                          <td style={{ maxWidth: 520, wordBreak: 'break-word', color: '#cbd5e1' }}>{JSON.stringify(tc.result)}</td>
+                          <td style={{ maxWidth: 520, wordBreak: 'break-word', color: 'var(--text-secondary)' }}>{JSON.stringify(tc.result)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -230,7 +236,7 @@ export const TechnicalDetails: React.FC<Props> = ({
           {activeTab === 'experiments' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-                <div style={{ fontSize: 13, color: '#94a3b8' }}>
+                <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                   Run Experiments A (Baseline), B (Confidence Gating), C (Dynamic Stopping), and D (Complete NeuroHome) for <strong>{selectedAppliance}</strong>.
                 </div>
                 <button type="button" className="btn btn-primary" onClick={onRunExperiments} disabled={runningExperiment}>
@@ -240,7 +246,7 @@ export const TechnicalDetails: React.FC<Props> = ({
               </div>
               {experimentMessage && <div className="pill pill-blue">{experimentMessage}</div>}
               {experiments.length === 0 ? (
-                <div style={{ color: '#94a3b8', fontSize: 14 }}>Not available — run experiments to populate comparison metrics.</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: 14 }}>Not available — run experiments to populate comparison metrics.</div>
               ) : (
                 <div style={{ overflowX: 'auto' }}>
                   <table className="data-table">
@@ -273,8 +279,8 @@ export const TechnicalDetails: React.FC<Props> = ({
           {activeTab === 'dataset' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#cbd5e1', fontSize: 14 }}>
-                  <Database size={16} color="#38bdf8" />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-primary)', fontSize: 14, fontWeight: 600 }}>
+                  <Database size={16} color="var(--accent-primary)" />
                   <span>Dataset Inspection Report</span>
                 </div>
                 <button type="button" className="btn btn-secondary" onClick={onScanDataset} disabled={scanningDataset}>
@@ -294,17 +300,17 @@ export const TechnicalDetails: React.FC<Props> = ({
                     <InfoItem label="Sampling Rate" value={`${valOrNA(datasetSummary.sampling_frequency_hz)} Hz -> ${valOrNA(datasetSummary.downsampled_frequency_hz)} Hz`} />
                   </div>
                   {dsApp && (
-                    <div style={{ background: '#0b1222', borderRadius: 12, padding: 14, border: '1px solid rgba(148,163,184,0.16)', fontSize: 13 }}>
+                    <div className="subpanel" style={{ fontSize: 13 }}>
                       <div style={{ fontWeight: 600, marginBottom: 6 }}>{selectedAppliance} Dataset Details</div>
                       <div>Participants: {String(dsApp.participants)} | Labeled Blocks: {String(dsApp.labeled_blocks)} | Unlabeled Blocks: {String(dsApp.unlabeled_blocks)}</div>
                       <div>Channels Observed: {JSON.stringify(dsApp.channels_observed)}</div>
                       <div>Trigger Codes Present: {JSON.stringify(dsApp.trigger_codes_present_in_files)}</div>
-                      <div style={{ color: '#94a3b8', marginTop: 4 }}>{String(dsApp.paradigm_note)}</div>
+                      <div style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{String(dsApp.paradigm_note)}</div>
                     </div>
                   )}
                 </>
               ) : (
-                <div style={{ color: '#94a3b8' }}>Not available</div>
+                <div style={{ color: 'var(--text-secondary)' }}>Not available</div>
               )}
             </div>
           )}
@@ -315,8 +321,8 @@ export const TechnicalDetails: React.FC<Props> = ({
 };
 
 const InfoItem: React.FC<{ label: string; value: unknown }> = ({ label, value }) => (
-  <div style={{ background: '#0b1222', borderRadius: 12, padding: '12px 14px', border: '1px solid rgba(148,163,184,0.14)' }}>
-    <div style={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 4 }}>{label}</div>
-    <div style={{ fontSize: 13, fontWeight: 600, color: '#f1f5f9', wordBreak: 'break-word' }}>{valOrNA(value)}</div>
+  <div className="metric-chip" style={{ padding: '12px 14px' }}>
+    <div style={{ fontSize: 11, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 4 }}>{label}</div>
+    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', wordBreak: 'break-word' }}>{valOrNA(value)}</div>
   </div>
 );

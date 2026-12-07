@@ -95,6 +95,11 @@ def load_trained_predictor(
     engine = meta.get("runtime_engine", "numpy_fallback")
     if engine.startswith("pytorch"):
         if not TORCH_AVAILABLE:
+            fallback_npz = MODELS_DIR / f"{appliance}_{model_name}.npz"
+            if fallback_npz.exists():
+                clf = NumpyEEGClassifier.load(fallback_npz)
+                meta["runtime_engine"] = "numpy_fallback"
+                return clf.predict_logits, meta, standardizer
             rt = get_runtime_status()
             raise RuntimeError(
                 f"Model {appliance}/{model_name} was saved as PyTorch weights, but PyTorch is blocked in this runtime: {rt['torch_error']}"
