@@ -244,7 +244,70 @@ def init_db(db_path: Path = DB_PATH) -> None:
                     ),
                 )
 
+        # Import committed model evaluation metrics into the database.
+        metrics_csv = RESULTS_DIR / "model_metrics.csv"
 
+        if metrics_csv.exists():
+            with metrics_csv.open("r", newline="", encoding="utf-8-sig") as f:
+                reader = csv.DictReader(f)
+
+                latest_metrics = {}
+
+                for row in reader:
+                    if (
+                        row.get("runtime_engine") != "pytorch_cpu"
+                        or row.get("debug_mode", "").strip().lower() != "false"
+                    ):
+                        continue
+
+                    key = (row.get("appliance"), row.get("model_name"))
+
+                    if not all(key):
+                        continue
+
+                    if key not in latest_metrics or row["timestamp"] > latest_metrics[key]["timestamp"]:
+                        latest_metrics[key] = row
+
+                for row in latest_metrics.values():
+                    cur.execute(
+                        """
+                        INSERT INTO model_metrics (
+                            created_at, appliance, model_name, runtime_engine,
+                            debug_mode, epoch_accuracy, epoch_f1,
+                            command_accuracy, command_precision,
+                            command_recall, command_f1,
+                            training_time_sec, inference_time_ms,
+                            calibration_temp, notes
+                        )
+                        SELECT ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                        WHERE NOT EXISTS (
+                            SELECT 1 FROM model_metrics
+                            WHERE appliance = ?
+                              AND model_name = ?
+                              AND created_at = ?
+                              AND notes = 'Imported from committed model_metrics.csv'
+                        )
+                        """,
+                        (
+                            row["timestamp"],
+                            row["appliance"],
+                            row["model_name"],
+                            row["runtime_engine"],
+                            float(row["epoch_accuracy"]) if row.get("epoch_accuracy") else None,
+                            float(row["epoch_f1"]) if row.get("epoch_f1") else None,
+                            float(row["command_accuracy"]) if row.get("command_accuracy") else None,
+                            float(row["command_precision"]) if row.get("command_precision") else None,
+                            float(row["command_recall"]) if row.get("command_recall") else None,
+                            float(row["command_f1"]) if row.get("command_f1") else None,
+                            float(row["training_time_sec"]) if row.get("training_time_sec") else None,
+                            float(row["block_inference_ms"]) if row.get("block_inference_ms") else None,
+                            float(row["calibration_temp"]) if row.get("calibration_temp") else None,
+                            "Imported from committed model_metrics.csv",
+                            row["appliance"],
+                            row["model_name"],
+                            row["timestamp"],
+                        ),
+                    )
 def append_csv_row(filename: str, fieldnames: List[str], row: Dict[str, Any]) -> Path:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     path = RESULTS_DIR / filename
