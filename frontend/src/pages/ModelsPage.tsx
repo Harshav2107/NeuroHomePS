@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { BrainCircuit, Database, Play, RefreshCw } from 'lucide-react';
 import { APPLIANCE_META } from '../components/ApplianceArt';
-import type { ModelInfo } from '../types';
+import type { ModelInfo, SavedModelMetric } from '../types';
 
 interface Props {
   models: ModelInfo[];
@@ -37,6 +37,45 @@ export const ModelsPage: React.FC<Props> = ({
   const [demoMessage, setDemoMessage] = useState('');
   const [demoResult, setDemoResult] = useState<any>(null);
   const [demoError, setDemoError] = useState('');
+  const [savedMetrics, setSavedMetrics] = useState<SavedModelMetric[]>([]);
+const [metricsLoading, setMetricsLoading] = useState(false);
+const [metricsError, setMetricsError] = useState('');
+
+useEffect(() => {
+  let active = true;
+
+  const loadMetrics = async () => {
+    setMetricsLoading(true);
+    setMetricsError('');
+
+    try {
+      const response = await api.modelMetrics(selectedAppliance);
+
+      if (active) {
+        setSavedMetrics(response.metrics ?? []);
+      }
+    } catch (error) {
+      if (active) {
+        setSavedMetrics([]);
+        setMetricsError(
+          error instanceof Error
+            ? error.message
+            : 'Unable to load saved model metrics.',
+        );
+      }
+    } finally {
+      if (active) {
+        setMetricsLoading(false);
+      }
+    }
+  };
+
+  loadMetrics();
+
+  return () => {
+    active = false;
+  };
+}, [selectedAppliance]);
 
   const startDemoTraining = async () => {
     try {
@@ -293,8 +332,25 @@ export const ModelsPage: React.FC<Props> = ({
       {/* Model Comparison Table */}
       <div className="glass-card">
         <div className="section-header" style={{ marginBottom: 10 }}>
-          <h2 className="card-title">Model Comparison ({APPLIANCE_META[selectedAppliance]?.displayName ?? selectedAppliance})</h2>
+          <h2 className="card-title">
+            Model Comparison (
+            {APPLIANCE_META[selectedAppliance]?.displayName ?? selectedAppliance}
+            )
+          </h2>
         </div>
+
+        {metricsLoading && (
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+            Loading saved model metrics...
+          </p>
+        )}
+
+        {metricsError && (
+          <p style={{ color: '#f87171', fontSize: 13 }}>
+            Could not load saved metrics: {metricsError}
+          </p>
+        )}
+
         <div style={{ overflowX: 'auto' }}>
           <table className="data-table">
             <thead>
@@ -309,26 +365,83 @@ export const ModelsPage: React.FC<Props> = ({
                 <th>Inference (ms)</th>
               </tr>
             </thead>
+
             <tbody>
               {models.map((m) => {
                 const st = m.appliances?.[selectedAppliance];
+
+                const saved = savedMetrics.find(
+                  (item) =>
+                    item.appliance === selectedAppliance &&
+                    item.model_name === m.model_name,
+                );
+
                 const met = st?.metrics;
+
+                const accuracy =
+                  saved?.command_accuracy ?? met?.command_accuracy;
+                const precision =
+                  saved?.command_precision ?? met?.command_precision;
+                const recall =
+                  saved?.command_recall ?? met?.command_recall;
+                const f1 =
+                  saved?.command_f1 ?? met?.command_f1;
+                const inference =
+                  saved?.inference_time_ms ?? met?.inference_time_ms;
+
+                const formatPercent = (value: number | null | undefined) =>
+                  value != null
+                    ? `${(value * 100).toFixed(2)}%`
+                    : 'Not available';
+
                 return (
                   <tr key={m.model_name}>
-                    <td><strong>{m.display_name}</strong></td>
-                    <td>{st?.trained ? (st.debug_mode ? 'Trained (Debug)' : 'Trained') : 'Not trained'}</td>
-                    <td>{st?.runtime_engine ?? 'Not available'}</td>
-                    <td>{met?.command_accuracy !== null && met?.command_accuracy !== undefined ? `${(met.command_accuracy * 100).toFixed(2)}%` : 'Not available'}</td>
-                    <td>{met?.command_precision !== null && met?.command_precision !== undefined ? `${(met.command_precision * 100).toFixed(2)}%` : 'Not available'}</td>
-                    <td>{met?.command_recall !== null && met?.command_recall !== undefined ? `${(met.command_recall * 100).toFixed(2)}%` : 'Not available'}</td>
-                    <td>{met?.command_f1 !== null && met?.command_f1 !== undefined ? `${(met.command_f1 * 100).toFixed(2)}%` : 'Not available'}</td>
-                    <td>{met?.inference_time_ms ?? 'Not available'}</td>
+                    <td>
+                      <strong>{m.display_name}</strong>
+                    </td>
+                    <td>
+                      {st?.trained
+                        ? st.debug_mode
+                          ? 'Trained (Debug)'
+                          : 'Trained'
+                        : saved
+                          ? 'Saved Results'
+                          : 'Not trained'}
+                    </td>
+                    <td>
+                      {saved?.runtime_engine ??
+                        st?.runtime_engine ??
+                        'Not available'}
+                    </td>
+                    <td>{formatPercent(accuracy)}</td>
+                    <td>{formatPercent(precision)}</td>
+                    <td>{formatPercent(recall)}</td>
+                    <td>{formatPercent(f1)}</td>
+                    <td>
+                      {inference != null
+                        ? Number(inference).toFixed(2)
+                        : 'Not available'}
+                    </td>
                   </tr>
                 );
               })}
+
+              {models.length === 0 && (
+                <tr>
+                  <td colSpan={8}>No models available.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
+
+        {!metricsLoading &&
+          !metricsError &&
+          savedMetrics.length === 0 && (
+            <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+              No saved training metrics found for this appliance.
+            </p>
+          )}
       </div>
 
       {/* Dataset Summary */}

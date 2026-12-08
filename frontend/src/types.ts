@@ -1,3 +1,4 @@
+
 export interface ApplianceState {
   appliance: string;
   display_name: string;
@@ -137,6 +138,25 @@ export interface ModelInfo {
       } | null;
     }
   >;
+}
+
+export interface SavedModelMetric {
+  id: number;
+  created_at: string;
+  appliance: string;
+  model_name: string;
+  runtime_engine: string | null;
+  debug_mode: boolean;
+  epoch_accuracy: number | null;
+  epoch_f1: number | null;
+  command_accuracy: number | null;
+  command_precision: number | null;
+  command_recall: number | null;
+  command_f1: number | null;
+  training_time_sec: number | null;
+  inference_time_ms: number | null;
+  calibration_temp: number | null;
+  notes: string | null;
 }
 
 export interface RuntimeSettings {
