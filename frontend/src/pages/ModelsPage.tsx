@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { api } from '../services/api';
 import { BrainCircuit, Database, Play, RefreshCw } from 'lucide-react';
 import { APPLIANCE_META } from '../components/ApplianceArt';
 import type { ModelInfo } from '../types';
@@ -32,7 +33,47 @@ export const ModelsPage: React.FC<Props> = ({
 }) => {
   const [epochs, setEpochs] = useState(16);
   const [debugMode, setDebugMode] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoMessage, setDemoMessage] = useState('');
+  const [demoResult, setDemoResult] = useState<any>(null);
+  const [demoError, setDemoError] = useState('');
 
+  const startDemoTraining = async () => {
+    try {
+      setDemoLoading(true);
+      setDemoError('');
+      setDemoResult(null);
+      setDemoMessage('Starting demo training...');
+
+      const job = await api.startDemoTraining({
+        appliance: 'AirConditioner',
+        epochs: 3,
+        seed: 42,
+      });
+
+      setDemoMessage('Demo training job accepted. Waiting for completion...');
+
+      let finished = false;
+
+      while (!finished) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const status = await api.jobStatus(job.job_id);
+
+        setDemoMessage(status.message);
+
+        if (status.status === 'completed') {
+          setDemoResult(status.result);
+          finished = true;
+        } else if (status.status === 'failed') {
+          throw new Error(status.error || status.message);
+        }
+      }
+    } catch (error) {
+      setDemoError(error instanceof Error ? error.message : 'Demo training failed.');
+    } finally {
+      setDemoLoading(false);
+    }
+  };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div className="glass-card">
@@ -98,7 +139,96 @@ export const ModelsPage: React.FC<Props> = ({
           </div>
         )}
       </div>
+      {/* Limited Live Demo Training */}
+      <div className="glass-card">
+        <div className="section-header" style={{ marginBottom: 12 }}>
+          <h2 className="card-title">
+            <BrainCircuit size={18} color="var(--accent-primary)" />
+            Limited Live Demo Training
+          </h2>
+          <span className="pill pill-green">Demo Mode</span>
+        </div>
 
+        <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+          Train a separate EEGNet demonstration model using a small
+          Air Conditioner dataset split. This does not replace your
+          existing trained models.
+        </p>
+
+        <div className="subpanel" style={{ padding: 12, marginBottom: 12 }}>
+          <div style={{ fontSize: 13 }}>
+            <strong>Appliance:</strong> Air Conditioner
+          </div>
+          <div style={{ fontSize: 13, marginTop: 5 }}>
+            <strong>Architecture:</strong> EEGNet
+          </div>
+          <div style={{ fontSize: 13, marginTop: 5 }}>
+            <strong>Maximum epochs:</strong> 3
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={startDemoTraining}
+          disabled={demoLoading}
+        >
+          <Play size={15} />
+          {demoLoading ? 'Training Demo...' : 'Start Live Demo Training'}
+        </button>
+
+        {demoMessage && (
+          <div style={{ marginTop: 12, fontSize: 13 }}>
+            {demoMessage}
+          </div>
+        )}
+
+        {demoError && (
+          <div style={{ marginTop: 12, color: '#ef4444', fontSize: 13 }}>
+            Error: {demoError}
+          </div>
+        )}
+
+        {demoResult && (
+          <div className="subpanel" style={{ marginTop: 14, padding: 14 }}>
+            <h3 style={{ fontSize: 15, marginBottom: 10 }}>
+              Demo Training Results
+            </h3>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 12 }}>
+              {[
+                ['Accuracy', demoResult.test_metrics?.accuracy],
+                ['Precision', demoResult.test_metrics?.precision],
+                ['Recall', demoResult.test_metrics?.recall],
+                ['F1-Score', demoResult.test_metrics?.f1_score],
+              ].map(([label, value]) => (
+                <div key={String(label)}>
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                    {label}
+                  </div>
+                  <strong style={{ fontSize: 20 }}>
+                    {typeof value === 'number'
+                      ? `${(value * 100).toFixed(2)}%`
+                      : 'N/A'}
+                  </strong>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ marginTop: 12, fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              Training samples: {demoResult.sample_counts?.train ?? 'N/A'} |
+              Validation samples: {demoResult.sample_counts?.validation ?? 'N/A'} |
+              Test samples: {demoResult.sample_counts?.test ?? 'N/A'}
+            </div>
+
+            <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 10 }}>
+              Experimental demonstration only. These results are not a
+              full research benchmark and should not be used to claim
+              reliable real-world appliance control.
+            </p>
+          </div>
+        )}
+      </div>
       {/* Model Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
         {models.map((m) => {

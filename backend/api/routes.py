@@ -35,6 +35,7 @@ from backend.simulator.appliance_controller import execute_simulated_appliance_c
 from backend.simulator.appliance_state import get_all_appliance_states, get_appliance_state, get_command_history
 from backend.training.model_manager import list_trained_models
 from backend.training.trainer import train_and_evaluate_model
+from backend.training.demo_trainer import run_demo_training
 
 logger = logging.getLogger("neurohome.api")
 router = APIRouter(prefix="/api")
@@ -99,6 +100,10 @@ class TrainRequest(BaseModel):
     split_mode: str = "auto"
     run_in_background: bool = True
 
+class DemoTrainRequest(BaseModel):
+    appliance: str = "AirConditioner"
+    epochs: int = Field(default=3, ge=1, le=3)
+    seed: int = 42
 
 class PredictSampleRequest(BaseModel):
     appliance: str
@@ -400,6 +405,62 @@ def train_models_endpoint(req: TrainRequest, background_tasks: BackgroundTasks) 
     background_tasks.add_task(_worker)
     return {"status": "accepted", "job_id": job_id}
 
+
+@router.post("/demo-training/train")
+def start_demo_training_endpoint(
+    req: DemoTrainRequest,
+    background_tasks: BackgroundTasks,
+) -> Dict[str, Any]:
+    if req.appliance != "AirConditioner":
+        raise HTTPException(
+            status_code=400,
+            detail="Demo training currently supports AirConditioner only.",
+        )
+
+    job_id = _create_job(
+        "demo_training",
+        f"Demo EEGNet training on {req.appliance}",
+    )
+
+    def _worker() -> None:
+        try:
+            _update_job(
+                job_id,
+                0.10,
+                "Loading demo EEG recordings...",
+            )
+
+            result = run_demo_training(
+                appliance=req.appliance,
+                epochs=req.epochs,
+                seed=req.seed,
+            )
+
+            _update_job(
+                job_id,
+                1.0,
+                "Demo training completed successfully.",
+                status="completed",
+                result=result,
+            )
+
+        except Exception as exc:
+            logger.exception("Demo training job failed")
+            _update_job(
+                job_id,
+                1.0,
+                f"Demo training failed: {exc}",
+                status="failed",
+                error=str(exc),
+            )
+
+    background_tasks.add_task(_worker)
+
+    return {
+        "status": "accepted",
+        "job_id": job_id,
+        "message": "Demo EEGNet training started.",
+    }
 
 @router.get("/models/metrics")
 def get_model_metrics_endpoint(appliance: Optional[str] = None) -> Dict[str, Any]:

@@ -61,6 +61,23 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...payload, run_in_background: true }),
     }),
+      startDemoTraining: (payload?: {
+    appliance?: string;
+    epochs?: number;
+    seed?: number;
+  }) =>
+    apiFetch<{ status: string; job_id: string; message: string }>(
+      '/api/demo-training/train',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          appliance: payload?.appliance ?? 'AirConditioner',
+          epochs: payload?.epochs ?? 3,
+          seed: payload?.seed ?? 42,
+        }),
+      },
+    ),
   jobStatus: (jobId: string) =>
     apiFetch<{ job_id: string; status: string; progress: number; message: string; result: unknown; error: string | null }>(
       `/api/jobs/${encodeURIComponent(jobId)}`,

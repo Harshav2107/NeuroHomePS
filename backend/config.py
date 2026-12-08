@@ -10,12 +10,15 @@ from typing import Any, Dict, List, Optional
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_DIR = PROJECT_ROOT / "backend"
 MODELS_DIR = PROJECT_ROOT / "models"
+DEMO_TRAINING_DIR = PROJECT_ROOT / "demo_training"
+DEMO_MODELS_DIR = DEMO_TRAINING_DIR / "models"
+DEMO_RESULTS_DIR = DEMO_TRAINING_DIR / "results"
 DATABASE_DIR = PROJECT_ROOT / "database"
 RESULTS_DIR = BACKEND_DIR / "results"
 SETTINGS_FILE = DATABASE_DIR / "runtime_settings.json"
 DB_PATH = DATABASE_DIR / "neurohome.db"
 
-for _d in (MODELS_DIR, DATABASE_DIR, RESULTS_DIR):
+for _d in (MODELS_DIR, DATABASE_DIR, RESULTS_DIR, DEMO_MODELS_DIR, DEMO_RESULTS_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
 

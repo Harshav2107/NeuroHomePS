@@ -27,3 +27,13 @@ backend/results/*.json
 # Keep dataset untouched and out of git if large
 Home-Appliance-Control-Dataset-main/
 datasets/
+
+# Private uploaded EEG recordings
+database/uploads/
+
+# Generated demo-training models and results
+demo_training/models/*
+!demo_training/models/.gitkeep
+
+demo_training/results/*
+!demo_training/results/.gitkeep
