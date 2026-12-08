@@ -119,24 +119,44 @@ export function App() {
       return;
     }
 
-    // 2. Load application data independently
-    try {
-      const [appRes, modRes, setRes, dsRes, expRes] = await Promise.all([
-        api.appliances(),
-        api.models(),
-        api.getSettings(),
-        api.datasetSummary(),
-        api.experiments(),
-      ]);
+    // 2. Load each application resource independently
 
+    // Load model inventory first.
+    // Failure in another endpoint cannot block model loading.
+    try {
+      const modRes = await api.models();
+      setModels(modRes.models ?? []);
+    } catch (error) {
+      console.error('Failed to load model inventory:', error);
+    }
+
+    try {
+      const appRes = await api.appliances();
       setAppliances(appRes.appliances);
-      setModels(modRes.models);
+    } catch (error) {
+      console.error('Failed to load appliances:', error);
+    }
+
+    try {
+      const setRes = await api.getSettings();
       setSettings(setRes);
       setSelectedModel(setRes.selected_model || 'eegnet');
+    } catch (error) {
+      console.error('Failed to load settings:', error);
+    }
+
+    try {
+      const dsRes = await api.datasetSummary();
       setDatasetSummary(dsRes);
+    } catch (error) {
+      console.error('Failed to load dataset summary:', error);
+    }
+
+    try {
+      const expRes = await api.experiments();
       setExperiments(expRes.experiments);
     } catch (error) {
-      console.error('Failed to load NeuroHome application data:', error);
+      console.error('Failed to load experiments:', error);
     }
 
     // 3. Load dataset samples independently
