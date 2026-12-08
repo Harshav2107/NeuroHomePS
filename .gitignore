@@ -15,9 +15,10 @@ frontend/dist/
 # Runtime & Generated artifacts
 database/*.db
 database/*.db-journal
-models/*.pt
-models/*.npz
-models/*.json
+
+# Keep trained NeuroHome models in Git
+# (Do not ignore .pt, .npz or model metadata files)
+
 backend/results/*.csv
 backend/results/*.json
 *.log

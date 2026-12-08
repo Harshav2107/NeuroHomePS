@@ -1,0 +1,22 @@
+{
+    "appliance":  "Doorlock",
+    "model_name":  "eeg_conformer",
+    "display_name":  "EEG-Conformer",
+    "runtime_engine":  "pytorch_cpu",
+    "debug_mode":  false,
+    "split_strategy":  "within_subject_official_train_test_split",
+    "channels":  31,
+    "epoch_samples":  100,
+    "num_stimuli":  4,
+    "class_mapping":  {
+                          "1":  "LOCK",
+                          "2":  "UNLOCK",
+                          "3":  "DUMMY_3",
+                          "4":  "DUMMY_4"
+                      },
+    "calibration_temp":  0.15,
+    "conformal_q_hat":  0.8112,
+    "weights_path":  "models/Doorlock_eeg_conformer.pt",
+    "trained_at":  "2026-12-07T14:29:07.069238+00:00",
+    "notes":  "Trained with PyTorch on cpu"
+}

@@ -1,0 +1,22 @@
+{
+    "appliance":  "TV",
+    "model_name":  "shallow_convnet",
+    "display_name":  "Shallow ConvNet",
+    "runtime_engine":  "pytorch_cpu",
+    "debug_mode":  false,
+    "split_strategy":  "within_subject_official_train_test_split",
+    "channels":  31,
+    "epoch_samples":  100,
+    "num_stimuli":  4,
+    "class_mapping":  {
+                          "1":  "TV_CH1",
+                          "2":  "TV_CH2",
+                          "3":  "TV_CH3",
+                          "4":  "TV_OFF"
+                      },
+    "calibration_temp":  0.2946,
+    "conformal_q_hat":  0.6572,
+    "weights_path":  "models/TV_shallow_convnet.pt",
+    "trained_at":  "2026-12-07T15:01:59.879249+00:00",
+    "notes":  "Trained with PyTorch on cpu"
+}

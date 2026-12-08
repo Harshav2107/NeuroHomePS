@@ -1,0 +1,22 @@
+{
+    "appliance":  "ElectricLight",
+    "model_name":  "cnn_bilstm_attention",
+    "display_name":  "CNN + BiLSTM + Attention",
+    "runtime_engine":  "pytorch_cpu",
+    "debug_mode":  false,
+    "split_strategy":  "within_subject_official_train_test_split",
+    "channels":  31,
+    "epoch_samples":  100,
+    "num_stimuli":  4,
+    "class_mapping":  {
+                          "1":  "LIGHT_ON",
+                          "2":  "LIGHT_OFF",
+                          "3":  "LIGHT_DIM",
+                          "4":  "DUMMY_4"
+                      },
+    "calibration_temp":  0.15,
+    "conformal_q_hat":  0.7646,
+    "weights_path":  "models/ElectricLight_cnn_bilstm_attention.pt",
+    "trained_at":  "2026-12-07T14:59:29.861531+00:00",
+    "notes":  "Trained with PyTorch on cpu"
+}

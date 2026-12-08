@@ -1,0 +1,22 @@
+{
+    "appliance":  "AirConditioner",
+    "model_name":  "shallow_convnet",
+    "display_name":  "Shallow ConvNet",
+    "runtime_engine":  "pytorch_cpu",
+    "debug_mode":  false,
+    "split_strategy":  "within_subject_official_train_test_split",
+    "channels":  25,
+    "epoch_samples":  100,
+    "num_stimuli":  4,
+    "class_mapping":  {
+                          "1":  "AC_ON",
+                          "2":  "AC_OFF",
+                          "3":  "TEMP_UP",
+                          "4":  "TEMP_DOWN"
+                      },
+    "calibration_temp":  0.5224,
+    "conformal_q_hat":  0.8104,
+    "weights_path":  "models/AirConditioner_shallow_convnet.pt",
+    "trained_at":  "2026-12-07T14:09:20.826498+00:00",
+    "notes":  "Trained with PyTorch on cpu"
+}

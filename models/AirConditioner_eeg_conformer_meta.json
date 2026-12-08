@@ -1,0 +1,22 @@
+{
+    "appliance":  "AirConditioner",
+    "model_name":  "eeg_conformer",
+    "display_name":  "EEG-Conformer",
+    "runtime_engine":  "pytorch_cpu",
+    "debug_mode":  false,
+    "split_strategy":  "within_subject_official_train_test_split",
+    "channels":  25,
+    "epoch_samples":  100,
+    "num_stimuli":  4,
+    "class_mapping":  {
+                          "1":  "AC_ON",
+                          "2":  "AC_OFF",
+                          "3":  "TEMP_UP",
+                          "4":  "TEMP_DOWN"
+                      },
+    "calibration_temp":  0.15,
+    "conformal_q_hat":  0.8428,
+    "weights_path":  "models/AirConditioner_eeg_conformer.pt",
+    "trained_at":  "2026-12-07T14:10:54.507176+00:00",
+    "notes":  "Trained with PyTorch on cpu"
+}

@@ -1,0 +1,22 @@
+{
+    "appliance":  "ElectricLight",
+    "model_name":  "shallow_convnet",
+    "display_name":  "Shallow ConvNet",
+    "runtime_engine":  "pytorch_cpu",
+    "debug_mode":  false,
+    "split_strategy":  "within_subject_official_train_test_split",
+    "channels":  31,
+    "epoch_samples":  100,
+    "num_stimuli":  4,
+    "class_mapping":  {
+                          "1":  "LIGHT_ON",
+                          "2":  "LIGHT_OFF",
+                          "3":  "LIGHT_DIM",
+                          "4":  "DUMMY_4"
+                      },
+    "calibration_temp":  0.15,
+    "conformal_q_hat":  0.8256,
+    "weights_path":  "models/ElectricLight_shallow_convnet.pt",
+    "trained_at":  "2026-12-01T05:19:13.625917+00:00",
+    "notes":  "Trained with PyTorch on cpu"
+}

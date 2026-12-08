@@ -1,0 +1,24 @@
+{
+    "appliance":  "BluetoothSpeaker",
+    "model_name":  "eegnet",
+    "display_name":  "EEGNet",
+    "runtime_engine":  "pytorch_cpu",
+    "debug_mode":  false,
+    "split_strategy":  "participant_level_cross_subject",
+    "channels":  31,
+    "epoch_samples":  100,
+    "num_stimuli":  6,
+    "class_mapping":  {
+                          "1":  "SPEAKER_ON",
+                          "2":  "SPEAKER_OFF",
+                          "3":  "PLAY",
+                          "4":  "PAUSE",
+                          "5":  "NEXT_TRACK",
+                          "6":  "PREV_TRACK"
+                      },
+    "calibration_temp":  0.1595,
+    "conformal_q_hat":  0.2177,
+    "weights_path":  "models/BluetoothSpeaker_eegnet.pt",
+    "trained_at":  "2026-12-01T04:41:57.919755+00:00",
+    "notes":  "Trained with PyTorch on cpu"
+}
